@@ -526,6 +526,17 @@ Deno.serve(async (req) => {
   if (action === "repayments.add") {
     const r = payload?.record || {};
     if (!r?.payment_date) return json({ error: "Missing payment_date" }, 400);
+    // 幂等去重：同一 client_msg_id（客户端为每笔还款生成的唯一 id）重复提交时直接返回已有记录，
+    // 避免客户端超时重试/待同步队列重放导致同一笔还款插入两条记录
+    if (r.client_msg_id) {
+      const { data: existing } = await supabase
+        .from("repayment_records")
+        .select("*")
+        .eq("openid", openid)
+        .eq("client_msg_id", r.client_msg_id)
+        .maybeSingle();
+      if (existing) return json({ data: existing }, 200);
+    }
     const row = {
       openid,
       card_id: r.card_id ?? null,
@@ -533,6 +544,7 @@ Deno.serve(async (req) => {
       card_name: r.card_name ?? null,
       amount: r.amount ?? 0,
       payment_date: r.payment_date,
+      client_msg_id: r.client_msg_id ?? null,
     };
     const { data, error } = await supabase.from("repayment_records").insert(row).select("*").single();
     if (error) return json({ error: "repayments.add failed", detail: error }, 500);

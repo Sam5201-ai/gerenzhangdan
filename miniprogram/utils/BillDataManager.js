@@ -275,7 +275,9 @@ class BillDataManager {
               bill_id: item.billId || null,
               card_name: item.cardName,
               amount: item.amount ? Number(String(item.amount).replace(/,/g, '')) : 0,
-              payment_date: this.normalizeDateString(item.paymentDate) || new Date().toISOString().slice(0, 10)
+              payment_date: this.normalizeDateString(item.paymentDate) || new Date().toISOString().slice(0, 10),
+              // 幂等 id：本地 payment_ 前缀 id，重试上行时复用，服务端据此去重
+              client_msg_id: item.id
             }
           });
           const cloudRecord = resp && resp.data;
@@ -795,7 +797,9 @@ class BillDataManager {
                 bill_id: billId,
                 card_name: paymentData.cardName,
                 amount: paymentData.amount ? Number(String(paymentData.amount).replace(/,/g, '')) : 0,
-                payment_date: this.normalizeDateString(paymentData.paymentDate) || new Date().toISOString().slice(0, 10)
+                payment_date: this.normalizeDateString(paymentData.paymentDate) || new Date().toISOString().slice(0, 10),
+                // 幂等 id：本地 payment_ 前缀 id，云端超时重试时复用，服务端据此去重
+                client_msg_id: newRecord.id
               }
             });
 

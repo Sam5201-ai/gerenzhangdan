@@ -447,6 +447,17 @@ Page({
   },
 
   async executePayment(index) {
+    // 防重入锁：确认按钮被快速连点/重复触发时，同一时刻只允许执行一次还款
+    if (this._installmentActionLock) return;
+    this._installmentActionLock = true;
+    try {
+      await this.doExecutePayment(index);
+    } finally {
+      this._installmentActionLock = false;
+    }
+  },
+
+  async doExecutePayment(index) {
     const installments = this.data.installments;
     const installment = installments[index];
     
@@ -515,6 +526,17 @@ Page({
 
   // 执行撤销还款操作
   executeCancelPayment: async function (index) {
+    // 防重入锁：与还款操作共用，避免连点导致连续撤销/还款
+    if (this._installmentActionLock) return;
+    this._installmentActionLock = true;
+    try {
+      await this.doExecuteCancelPayment(index);
+    } finally {
+      this._installmentActionLock = false;
+    }
+  },
+
+  doExecuteCancelPayment: async function (index) {
     const installments = this.data.installments;
     const installment = installments[index];
     

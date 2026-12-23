@@ -42,7 +42,8 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
 
       - name: Push database migrations
-        run: supabase db push
+        # CLI v3 默认目标是本地 Docker 环境，必须显式指定 --remote 才会推到云端项目
+        run: supabase db push --remote
 
       - name: Set function runtime secrets
         if: ${{ env.WECHAT_APPID != '' && env.WECHAT_SECRET != '' && env.APP_JWT_SECRET != '' && env.KBS_CRON_SECRET != '' }}

@@ -28,7 +28,8 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # 固定版本号，避免 latest 解析/下载不稳定导致工作流随机失败
+          version: v3.8.0
 
       - name: Validate required secrets
         run: |

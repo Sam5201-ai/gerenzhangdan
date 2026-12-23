@@ -67,7 +67,8 @@ jobs:
               echo "Deploying function: $fn"
               # 使用 publishable key 调用函数时，不走 Supabase JWT 鉴权；
               # 业务鉴权由函数内部 x-kbs-token 执行。
-              supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+              # CI 无终端交互，CLI v3 需加 --yes 自动确认部署
+              supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
             fi
           done
 

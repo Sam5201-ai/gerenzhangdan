@@ -47,6 +47,8 @@ jobs:
         run: supabase db push --remote --yes
 
       - name: Set function runtime secrets
+        # 密钥在云端已存在（此前函数正常运行），此步骤仅重复维护用途，失败不应阻塞函数部署
+        continue-on-error: true
         if: ${{ env.WECHAT_APPID != '' && env.WECHAT_SECRET != '' && env.APP_JWT_SECRET != '' && env.KBS_CRON_SECRET != '' }}
         run: |
           supabase secrets set \
